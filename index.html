@@ -184,7 +184,6 @@
             });
         });
         (function () {
-            const rows = document.querySelectorAll('#t-wage tbody tr');
             const idInp = document.getElementById('wage-id');
             const inp = document.getElementById('wage-search');
             const foot = document.querySelectorAll('#t-wage tfoot td');
@@ -195,6 +194,7 @@
             function apply() {
                 const idv = idInp.value.trim(), q = norm(inp.value);
                 let sumNc = 0, sumMoney = 0;
+                const rows = document.querySelectorAll('#t-wage tbody tr');
                 rows.forEach(r => {
                     const id = r.cells[0].textContent.trim();
                     const show = (idv === '' || norm(id).includes(norm(idv))) && [...r.cells].some(c => { const t = norm(c.textContent); return t.includes(q) || t.replace(/,/g, '').includes(q.replace(/,/g, '')); });
@@ -207,6 +207,61 @@
             idInp.addEventListener('input', apply);
             inp.addEventListener('input', apply);
             apply();
+        })();
+        (function () {
+            const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+            const fmt = n => String(+n.toFixed(2));
+
+            function render(d) {
+                const b = d.bcc, y = b.currentYear, m = b.currentMonth;
+                const days = new Date(y, m, 0).getDate();
+                const rec = (b.records && b.records[y + '-' + m]) || {};
+                const rate = parseInt(d.tienCong && d.tienCong.rate, 10) || 0;
+                const cust = (d.tienCong && d.tienCong.workers) || {};
+
+                const trD = document.querySelector('#t thead tr.d');
+                const trW = document.querySelector('#t thead tr.w');
+                trD.querySelectorAll('th:not(.sticky)').forEach(x => x.remove());
+                trW.innerHTML = '';
+                for (let day = 1; day <= days; day++) {
+                    const wd = new Date(y, m - 1, day).getDay();
+                    const cls = wd === 0 ? ' class="cn"' : '';
+                    trD.insertAdjacentHTML('beforeend', '<th' + cls + '>' + day + '</th>');
+                    trW.insertAdjacentHTML('beforeend', '<th' + cls + '>' + WD[wd] + '</th>');
+                }
+
+                let body = '', wage = '', total = 0;
+                b.workers.forEach((w, i) => {
+                    const r = rec[w.id] || {};
+                    let nc = 0, cells = '';
+                    for (let day = 1; day <= days; day++) {
+                        const v = r[day];
+                        const has = v !== undefined && v !== null && v !== '';
+                        const sun = new Date(y, m - 1, day).getDay() === 0;
+                        if (has) nc += Number(v) || 0;
+                        cells += '<td' + (sun ? ' class="cn' + (has ? ' val-cn' : '') + '"' : (has ? ' class="val"' : '')) + '>' + (has ? fmt(Number(v)) : '') + '</td>';
+                    }
+                    total += nc;
+                    body += '<tr><td class="sticky col-stt">' + (i + 1) + '</td><td class="sticky col-ten">' + esc(w.name) + '</td><td class="sticky col-nc">' + fmt(nc) + '</td>' + cells + '</tr>';
+                    const cid = (cust[w.id] && cust[w.id].customId) || '';
+                    wage += '<tr><td>' + esc(cid) + '</td><td>' + (i + 1) + '</td><td class="col-wage-ten">' + esc(w.name) + '</td><td class="col-wage-nc">' + fmt(nc) + '</td><td class="col-wage-money">' + Math.round(nc * rate).toLocaleString('en-US') + '</td></tr>';
+                });
+                document.querySelector('#t tbody').innerHTML = body;
+                document.querySelector('#t-wage tbody').innerHTML = wage;
+
+                const sp = document.querySelectorAll('.summary span');
+                sp[0].textContent = b.workers.length;
+                sp[1].textContent = fmt(total);
+
+                sync();
+                document.getElementById('wage-id').dispatchEvent(new Event('input'));
+            }
+
+            fetch('data.json', { cache: 'no-store' })
+                .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+                .then(render)
+                .catch(() => { /* không đọc được data.json: giữ nguyên số liệu có sẵn trong trang */ });
         })();
     </script>
 </body>
