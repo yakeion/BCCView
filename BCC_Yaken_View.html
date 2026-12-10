@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Chấm Công</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 10px; color: #333; background: #f8fafc; }
+        .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+        .tab-btn { padding: 7px 14px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #334155; font-size: 13px; font-weight: bold; cursor: pointer; }
+        .tab-btn.active { background: #1e40af; color: #fff; border-color: #1e40af; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .header { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+        .summary { border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 10px; background: #fff; font-size: 13px; font-weight: bold; }
+        .summary span { color: #1e40af; }
+        .summary .total { color: #b91c1c; }
+        .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; }
+        #t { border-collapse: separate; border-spacing: 0; font-size: 12.5px; text-align: center; }
+        #t th, #t td { padding: 6px 5px; min-width: 22px; box-shadow: inset -1px 0 #cbd5e1, inset 0 -1px #cbd5e1; }
+        #t tbody td { background: #fff; }
+        .sticky { position: sticky; z-index: 2; }
+        thead .sticky { z-index: 4; }
+        .col-stt { left: 0; width: 1%; white-space: nowrap; padding: 6px 4px; font-weight: bold; }
+        .col-ten { left: var(--stt-w, 32px); width: 1%; white-space: nowrap; text-align: left; padding: 6px 7px; font-weight: bold; color: #1d4ed8; }
+        .col-nc { left: calc(var(--stt-w, 32px) + var(--ten-w, 100px)); width: 1%; white-space: nowrap; padding: 6px 4px; font-weight: bold; color: #b91c1c; box-shadow: inset -2px 0 #6366f1, inset 0 -1px #cbd5e1; }
+        .d th { background: #93c5fd; color: #1e3a8a; font-size: 11.5px; }
+        .w th { background: #bfdbfe; color: #1e40af; font-size: 10.5px; }
+        #t th.cn, #t td.cn { background: #0f172a; color: #fff; }
+        .val { font-weight: bold; color: #334155; }
+        .val-cn { font-weight: bold; color: #fbbf24; }
+
+        .wage-wrap { overflow-x: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; }
+        #t-wage { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; }
+        #t-wage th, #t-wage td { padding: 8px 10px; border: 1px solid #cbd5e1; }
+        #t-wage thead th { background: #4472c4; color: #fff; font-weight: bold; }
+        #t-wage thead th.col-wage-ten { text-align: left; }
+        #t-wage thead th.col-wage-money { text-align: right; }
+        #t-wage tbody td { background: #fff; font-weight: 500; color: #1e293b; }
+        #t-wage tbody td.col-wage-ten { text-align: left; }
+        #t-wage tbody td.col-wage-nc { color: #1d4ed8; font-weight: bold; }
+        #t-wage tbody td.col-wage-money { text-align: right; color: #1d4ed8; font-weight: bold; }
+        #t-wage tfoot td { background: #d9e2f3; color: #dc2626; font-weight: bold; font-size: 13.5px; }
+        #t-wage tfoot td.col-wage-money { text-align: right; }
+
+        .wage-tools { display: flex; gap: 6px; margin-bottom: 10px; }
+        .wage-tools input { padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #334155; font-size: 13px; box-sizing: border-box; min-width: 0; }
+        .wage-tools #wage-id { width: 34%; }
+        .wage-tools #wage-search { flex: 1; }
+    </style>
+</head>
+<body>
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-cc">Chấm Công</button>
+        <button class="tab-btn" data-tab="tab-tc">Tiền Công</button>
+    </div>
+
+    <div id="tab-cc" class="tab-panel active">
+        <div class="header">
+            <div class="summary">Nhân công: <span>11</span> | Tổng công tháng: <span class="total">49</span></div>
+        </div>
+        <div class="table-wrap">
+            <table id="t">
+                <thead>
+                    <tr class="d">
+                        <th rowspan="2" class="sticky col-stt">STT</th>
+                        <th rowspan="2" class="sticky col-ten">Tên</th>
+                        <th rowspan="2" class="sticky col-nc">NC</th>
+                        <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th class="cn">6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th class="cn">13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th class="cn">20</th><th>21</th><th>22</th><th>23</th><th>24</th><th>25</th><th>26</th><th class="cn">27</th><th>28</th><th>29</th><th>30</th><th>31</th>
+                    </tr>
+                    <tr class="w">
+                        <th>T3</th><th>T4</th><th>T5</th><th>T6</th><th>T7</th><th class="cn">CN</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th><th>T7</th><th class="cn">CN</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th><th>T7</th><th class="cn">CN</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th><th>T7</th><th class="cn">CN</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="sticky col-stt">1</td><td class="sticky col-ten">Aduôn Aruăt</td><td class="sticky col-nc">6</td>
+                        <td></td><td></td><td></td><td class="val">1</td><td class="val">1</td><td class="cn val-cn">1</td><td class="val">1</td><td></td><td class="val">1</td><td class="val">1</td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td>
+                    </tr>
+                    <tr>
+                        <td class="sticky col-stt">2</td><td class="sticky col-ten">Aê Aroăt</td><td class="sticky col-nc">6</td>
+                        <td></td><td></td><td></td><td class="val">1</td><td class="val">1</td><td class="cn val-cn">1</td><td class="val">1</td><td></td><td class="val">1</td><td class="val">1</td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td>
+                    </tr>
+                    <tr>
+                        <td class="sticky col-stt">3</td><td class="sticky col-ten">Puk</td><td class="sticky col-nc">7</td>
+                        <td></td><td></td><td></td><td class="val">1</td><td class="val">1</td><td class="cn val-cn">1</td><td class="val">1</td><td class="val">1</td><td class="val">1</td><td class="val">1</td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td>
+                    </tr>
+                    <tr>
+                        <td class="sticky col-stt">4</td><td class="sticky col-ten">Mĩ Phước</td><td class="sticky col-nc">5</td>
+                        <td></td><td></td><td></td><td class="val">1</td><td class="val">1</td><td class="cn val-cn">1</td><td class="val">1</td><td class="val">1</td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td>
+                    </tr>
+                    <tr>
+                        <td class="sticky col-stt">5</td><td class="sticky col-ten">Pô</td><td class="sticky col-nc">7</td>
+                        <td></td><td></td><td></td><td class="val">1</td><td class="val">1</td><td class="cn val-cn">1</td><td class="val">1</td><td class="val">1</td><td class="val">1</td><td class="val">1</td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td>
+                    </tr>
+                    <tr>
+                        <td class="sticky col-stt">6</td><td class="sticky col-ten">Mĩ Ut</td><td class="sticky col-nc">5</td>
+                        <td></td><td></td><td></td><td></td><td></td><td class="cn val-cn">1</td><td class="val">1</td><td class="val">1</td><td class="val">1</td><td class="val">1</td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td>
+                    </tr>
+                    <tr>
+                        <td class="sticky col-stt">7</td><td class="sticky col-ten">Ma Ut</td><td class="sticky col-nc">3</td>
+                        <td></td><td></td><td></td><td></td><td></td><td class="cn val-cn">1</td><td></td><td></td><td class="val">1</td><td class="val">1</td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td>
+                    </tr>
+                    <tr>
+                        <td class="sticky col-stt">8</td><td class="sticky col-ten">Aê Kpung</td><td class="sticky col-nc">3</td>
+                        <td></td><td></td><td></td><td></td><td></td><td class="cn val-cn">1</td><td class="val">1</td><td class="val">1</td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td>
+                    </tr>
+                    <tr>
+                        <td class="sticky col-stt">9</td><td class="sticky col-ten">Ma Za</td><td class="sticky col-nc">2</td>
+                        <td></td><td></td><td></td><td></td><td></td><td class="cn val-cn">1</td><td class="val">1</td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td>
+                    </tr>
+                    <tr>
+                        <td class="sticky col-stt">10</td><td class="sticky col-ten">Mĩ Run</td><td class="sticky col-nc">4</td>
+                        <td></td><td></td><td></td><td></td><td></td><td class="cn val-cn">1</td><td class="val">1</td><td class="val">1</td><td class="val">1</td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td>
+                    </tr>
+                    <tr>
+                        <td class="sticky col-stt">11</td><td class="sticky col-ten">Ma Run</td><td class="sticky col-nc">1</td>
+                        <td></td><td></td><td></td><td></td><td></td><td class="cn val-cn">1</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="cn"></td><td></td><td></td><td></td><td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-tc" class="tab-panel">
+        <div class="wage-tools">
+            <input id="wage-id" type="search" placeholder="Lọc ID..." aria-label="Lọc theo ID">
+            <input id="wage-search" type="search" placeholder="Tìm kiếm..." aria-label="Tìm kiếm">
+        </div>
+        <div class="wage-wrap">
+            <table id="t-wage">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>STT</th>
+                        <th class="col-wage-ten">Tên</th>
+                        <th>NC</th>
+                        <th class="col-wage-money">Tiền Công</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>11</td><td>1</td><td class="col-wage-ten">Aduôn Aruăt</td><td class="col-wage-nc">6</td><td class="col-wage-money">2,100,000</td></tr>
+                    <tr><td>11</td><td>2</td><td class="col-wage-ten">Aê Aroăt</td><td class="col-wage-nc">6</td><td class="col-wage-money">2,100,000</td></tr>
+                    <tr><td></td><td>3</td><td class="col-wage-ten">Puk</td><td class="col-wage-nc">7</td><td class="col-wage-money">2,450,000</td></tr>
+                    <tr><td>1</td><td>4</td><td class="col-wage-ten">Mĩ Phước</td><td class="col-wage-nc">5</td><td class="col-wage-money">1,750,000</td></tr>
+                    <tr><td></td><td>5</td><td class="col-wage-ten">Pô</td><td class="col-wage-nc">7</td><td class="col-wage-money">2,450,000</td></tr>
+                    <tr><td>12</td><td>6</td><td class="col-wage-ten">Mĩ Ut</td><td class="col-wage-nc">5</td><td class="col-wage-money">1,750,000</td></tr>
+                    <tr><td>12</td><td>7</td><td class="col-wage-ten">Ma Ut</td><td class="col-wage-nc">3</td><td class="col-wage-money">1,050,000</td></tr>
+                    <tr><td>1</td><td>8</td><td class="col-wage-ten">Aê Kpung</td><td class="col-wage-nc">3</td><td class="col-wage-money">1,050,000</td></tr>
+                    <tr><td>1</td><td>9</td><td class="col-wage-ten">Ma Za</td><td class="col-wage-nc">2</td><td class="col-wage-money">700,000</td></tr>
+                    <tr><td></td><td>10</td><td class="col-wage-ten">Mĩ Run</td><td class="col-wage-nc">4</td><td class="col-wage-money">1,400,000</td></tr>
+                    <tr><td></td><td>11</td><td class="col-wage-ten">Ma Run</td><td class="col-wage-nc">1</td><td class="col-wage-money">350,000</td></tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3">TỔNG</td>
+                        <td>49</td>
+                        <td class="col-wage-money">17,150,000</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const t = document.getElementById('t');
+        function sync() {
+            const stt = t.querySelector('tbody .col-stt').getBoundingClientRect().width;
+            const ten = t.querySelector('tbody .col-ten').getBoundingClientRect().width;
+            t.style.setProperty('--stt-w', stt + 'px');
+            t.style.setProperty('--ten-w', ten + 'px');
+        }
+        sync();
+        addEventListener('resize', sync);
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+                if (btn.dataset.tab === 'tab-cc') sync();
+            });
+        });
+        (function () {
+            const rows = document.querySelectorAll('#t-wage tbody tr');
+            const idInp = document.getElementById('wage-id');
+            const inp = document.getElementById('wage-search');
+            const foot = document.querySelectorAll('#t-wage tfoot td');
+            const footNc = foot[1], footMoney = foot[2];
+            const norm = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+            const num = x => parseInt(x.textContent.replace(/[^0-9]/g, ''), 10) || 0;
+
+            function apply() {
+                const idv = idInp.value.trim(), q = norm(inp.value);
+                let sumNc = 0, sumMoney = 0;
+                rows.forEach(r => {
+                    const id = r.cells[0].textContent.trim();
+                    const show = (idv === '' || norm(id).includes(norm(idv))) && [...r.cells].some(c => { const t = norm(c.textContent); return t.includes(q) || t.replace(/,/g, '').includes(q.replace(/,/g, '')); });
+                    r.style.display = show ? '' : 'none';
+                    if (show) { sumNc += num(r.cells[3]); sumMoney += num(r.cells[4]); }
+                });
+                footNc.textContent = sumNc;
+                footMoney.textContent = sumMoney.toLocaleString('en-US');
+            }
+            idInp.addEventListener('input', apply);
+            inp.addEventListener('input', apply);
+            apply();
+        })();
+    </script>
+</body>
+</html>
